@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmação de Presença - Chá de Cozinha</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc;
+        }
+        /* Custom scrollbar for the guest list */
+        .scrollable-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollable-list::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 10px;
+        }
+        .scrollable-list::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 10px;
+        }
+        .scrollable-list::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <!-- Main Container -->
+    <div class="bg-white p-8 md:p-10 rounded-3xl shadow-2xl w-full max-w-2xl mx-auto flex flex-col md:flex-row gap-8">
+
+        <!-- RSVP Form Section -->
+        <div class="flex-1">
+            <h1 class="text-3xl font-bold text-slate-800 text-center mb-2">Confirme sua Presença</h1>
+            <p class="text-slate-500 text-center mb-6">Por favor, preencha o formulário para confirmar sua presença no chá de cozinha!</p>
+            
+            <!-- Message Box -->
+            <div id="message-box" class="hidden mb-4 p-3 rounded-xl text-sm" role="alert"></div>
+            
+            <!-- WhatsApp Confirmation Section (Initially Hidden) -->
+            <div id="whatsapp-message-section" class="hidden space-y-4">
+                <p class="text-center text-slate-700">Sua presença foi confirmada! Por favor, clique no botão abaixo para receber a sugestão de presente e o endereço do evento.</p>
+                <a id="whatsapp-link" href="#" target="_blank"
+                   class="block text-center w-full bg-green-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg hover:bg-green-600 transition-colors duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-500 focus:ring-offset-2">
+                   Abrir WhatsApp
+                </a>
+            </div>
+
+            <form id="rsvp-form" class="space-y-4">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-slate-700 mb-1">Seu Nome</label>
+                    <input type="text" id="name" name="name" required
+                           class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all duration-200"
+                           placeholder="Ex: Maria da Silva">
+                </div>
+                <div>
+                    <label for="phone" class="block text-sm font-medium text-slate-700 mb-1">Seu Telefone (com DDD)</label>
+                    <input type="tel" id="phone" name="phone" required
+                           class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all duration-200"
+                           placeholder="Ex: 559999999999">
+                </div>
+                <button type="submit" id="submit-button"
+                        class="w-full bg-rose-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg hover:bg-rose-600 transition-colors duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                    Confirmar Presença
+                </button>
+            </form>
+            
+            <!-- Button to show private guest list -->
+            <button id="show-list-button" class="w-full mt-6 bg-slate-200 text-slate-700 font-semibold py-3 px-4 rounded-xl hover:bg-slate-300 transition-colors duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2">
+                Área Restrita
+            </button>
+        </div>
+
+        <!-- Private Guest List Section (Initially Hidden) -->
+        <div id="private-section" class="flex-1 md:border-l md:border-slate-200 md:pl-8 mt-8 md:mt-0 hidden">
+            <!-- Login Form -->
+            <div id="login-form-container">
+                <h2 class="text-xl font-bold text-slate-800 text-center mb-4">Acesso Restrito</h2>
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-slate-700 mb-1">Senha</label>
+                        <input type="password" id="password" name="password" required
+                               class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all duration-200"
+                               placeholder="Digite sua senha">
+                    </div>
+                    <button type="submit" id="login-button"
+                            class="w-full bg-rose-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg hover:bg-rose-600 transition-colors duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
+                        Entrar
+                    </button>
+                </form>
+                <p id="login-message" class="text-center text-sm mt-3 text-red-600 hidden"></p>
+            </div>
+
+            <!-- Confirmed Guests List and Gift List Sections (Initially Hidden) -->
+            <div id="private-content-container" class="space-y-8 hidden">
+                <!-- Gift List Upload Section -->
+                <div class="bg-gray-50 rounded-xl p-4 border border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800 text-center mb-4">Gerenciar Lista de Presentes</h2>
+                    <p class="text-sm text-slate-500 text-center mb-4">Carregue um arquivo .xlsx com a lista de presentes (uma coluna, um presente por linha).</p>
+                    <form id="gift-upload-form" class="space-y-4">
+                        <div>
+                            <input type="file" id="gift-list-upload" name="gift-list-upload" required accept=".xlsx, .xls"
+                                   class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-rose-50 file:text-rose-700 hover:file:bg-rose-100 transition-colors duration-200">
+                        </div>
+                        <button type="submit" id="upload-button"
+                                class="w-full bg-rose-500 text-white font-semibold py-2 px-4 rounded-xl shadow-lg hover:bg-rose-600 transition-colors duration-200">
+                            Carregar Lista
+                        </button>
+                    </form>
+                    <p id="upload-message" class="text-center text-sm mt-3 hidden"></p>
+                    <p class="text-center text-sm mt-3 text-slate-500">
+                        Total de presentes disponíveis: <span id="gift-count-display">0</span>
+                    </p>
+                </div>
+
+                <!-- Confirmed Guests List Section -->
+                <div id="guest-list-container" class="bg-gray-50 rounded-xl p-4 h-64 overflow-y-auto scrollable-list border border-slate-200">
+                    <h2 class="text-xl font-bold text-slate-800 text-center mb-4">Confirmados (<span id="guest-count">0</span>)</h2>
+                    <p id="loading-message" class="text-center text-slate-500 text-sm">Carregando lista...</p>
+                    <ul id="guest-list" class="space-y-3">
+                        <!-- Guest list will be populated here by JavaScript -->
+                    </ul>
+                </div>
+                
+                <!-- Reset Button -->
+                <button id="reset-button" class="w-full bg-red-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg hover:bg-red-600 transition-colors duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2">
+                    Resetar Aplicativo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal (Initially Hidden) -->
+    <div id="confirmation-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-75 overflow-y-auto h-full w-full flex items-center justify-center p-4">
+        <div class="relative bg-white p-8 rounded-xl shadow-xl max-w-sm mx-auto space-y-4">
+            <h3 class="text-xl font-bold text-slate-800 text-center">Confirmar Ação</h3>
+            <p class="text-slate-600 text-center">Tem certeza que deseja resetar o aplicativo? Isso irá excluir todos os convidados e restaurar a lista de presentes.</p>
+            
+            <!-- Password field for confirmation -->
+            <div>
+                <label for="reset-password" class="block text-sm font-medium text-slate-700 mb-1">Digite a senha para confirmar:</label>
+                <input type="password" id="reset-password" class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all duration-200" placeholder="Senha">
+                <p id="reset-password-message" class="text-center text-sm mt-2 text-red-600 hidden"></p>
+            </div>
+
+            <div class="flex justify-center space-x-4">
+                <button id="confirm-yes" class="bg-red-500 text-white font-semibold py-2 px-6 rounded-xl shadow hover:bg-red-600">Sim, Resetar</button>
+                <button id="confirm-no" class="bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded-xl shadow hover:bg-gray-400">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK Imports (Module) -->
+    <script type="module">
+        // Importa as funções necessárias das bibliotecas do Firebase SDK (versão atualizada)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+        import { getFirestore, addDoc, onSnapshot, collection, doc, setDoc, getDoc, updateDoc, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+        // XLSX.js CDN
+        import * as XLSX from "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/xlsx.mjs";
+
+        // --- Firebase Configuration & Initialization ---
+        let db = null;
+        let auth = null;
+        let userId = null;
+        let giftSuggestions = []; // A lista de presentes será preenchida pelo Firestore
+        
+        // ID único para este app
+        const appId = 'cha-bar-fd5bc';
+
+        // 🔥 CONFIGURAÇÃO FIREBASE ATUALIZADA
+        const firebaseConfig = {
+          apiKey: "AIzaSyAKo3X_FV4vThrDHX1jqHbpZqpb80Fg5XU",
+          authDomain: "cha-bar-fd5bc.firebaseapp.com",
+          projectId: "cha-bar-fd5bc",
+          storageBucket: "cha-bar-fd5bc.firebasestorage.app",
+          messagingSenderId: "242493643155",
+          appId: "1:242493643155:web:7c4dc3fd7ad306ae94b066",
+          measurementId: "G-MMWE9HNBR2"
+        };
+
+        // --- DOM Elements ---
+        const rsvpForm = document.getElementById('rsvp-form');
+        const nameInput = document.getElementById('name');
+        const phoneInput = document.getElementById('phone');
+        const submitButton = document.getElementById('submit-button');
+        const showListButton = document.getElementById('show-list-button');
+        const privateSection = document.getElementById('private-section');
+        const loginFormContainer = document.getElementById('login-form-container');
+        const loginForm = document.getElementById('login-form');
+        const passwordInput = document.getElementById('password');
+        const loginButton = document.getElementById('login-button');
+        const loginMessage = document.getElementById('login-message');
+        const privateContentContainer = document.getElementById('private-content-container');
+        const guestListContainer = document.getElementById('guest-list-container');
+        const guestList = document.getElementById('guest-list');
+        const guestCountSpan = document.getElementById('guest-count');
+        const messageBox = document.getElementById('message-box');
+        const whatsappMessageSection = document.getElementById('whatsapp-message-section');
+        const whatsappLink = document.getElementById('whatsapp-link');
+
+        // Novos elementos para o upload da lista de presentes
+        const giftUploadForm = document.getElementById('gift-upload-form');
+        const giftListUploadInput = document.getElementById('gift-list-upload');
+        const uploadButton = document.getElementById('upload-button');
+        const uploadMessage = document.getElementById('upload-message');
+        const giftCountDisplay = document.getElementById('gift-count-display');
+
+        // Novos elementos para a função de reset
+        const resetButton = document.getElementById('reset-button');
+        const confirmationModal = document.getElementById('confirmation-modal');
+        const resetPasswordInput = document.getElementById('reset-password');
+        const resetPasswordMessage = document.getElementById('reset-password-message');
+        const confirmYesButton = document.getElementById('confirm-yes');
+        const confirmNoButton = document.getElementById('confirm-no');
+
+        // --- Configuração ---
+        const APP_PASSWORD = 'chadecozinha123'; 
+
+        // Detalhes do evento para a mensagem do WhatsApp
+        const eventDetails = {
+            date: "12 de Outubro de 2025",
+            time: "15h",
+            address: "Rua Cubatão, 101, Vila Paulista, Guarulhos, SP"
+        };
+        
+        // Função para exibir mensagens ao usuário
+        function showMessage(element, message, type) {
+            element.textContent = message;
+            element.classList.remove('hidden', 'bg-red-200', 'text-red-700', 'bg-green-200', 'text-green-700');
+            if (type === 'success') {
+                element.classList.add('bg-green-200', 'text-green-700');
+            } else if (type === 'error') {
+                element.classList.add('bg-red-200', 'text-red-700');
+            }
+        }
+
+        // --- Autenticação e Carregamento de Dados ---
+        async function initApp() {
+            try {
+                console.log("Inicializando Firebase...");
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                console.log("Firebase inicializado. Tentando autenticação anônima...");
+                
+                // Use onAuthStateChanged para lidar com as mudanças de estado da autenticação.
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        console.log("Usuário autenticado. UID:", userId);
+                        // Carrega a lista de presentes e de convidados
+                        loadGiftList();
+                        loadGuestList();
+                        showMessage(messageBox, "Aplicativo carregado com sucesso!", "success");
+                        setTimeout(() => messageBox.classList.add('hidden'), 3000);
+                    } else {
+                        console.log("Usuário não autenticado.");
+                        showMessage(messageBox, "Tentando autenticar...", "error");
+                    }
+                });
+                
+                // Faz login anônimo
+                await signInAnonymously(auth);
+                console.log("Autenticação anônima realizada com sucesso");
+
+            } catch (error) {
+                console.error("Erro detalhado:", error);
+                console.error("Código do erro:", error.code);
+                console.error("Mensagem do erro:", error.message);
+                
+                let errorMessage = "Erro de inicialização: ";
+                if (error.code === 'auth/operation-not-allowed') {
+                    errorMessage += "Autenticação anônima não está habilitada no Firebase. Vá ao Console do Firebase > Authentication > Sign-in method e ative 'Anonymous'.";
+                } else if (error.code === 'permission-denied') {
+                    errorMessage += "Permissões do Firestore não configuradas. Configure as regras de segurança do Firestore.";
+                } else {
+                    errorMessage += error.message || "Verifique sua conexão com a internet e recarregue a página.";
+                }
+                
+                showMessage(messageBox, errorMessage, "error");
+            }
+        }
+
+        // Função para carregar e exibir a lista de convidados (dados públicos)
+        function loadGuestList() {
+             if (!userId) {
+                console.error("Usuário não autenticado. Não é possível carregar a lista de convidados.");
+                return;
+             }
+             // Usa o caminho simplificado para a coleção de convidados
+             const guestsCollectionRef = collection(db, 'guests');
+             
+             onSnapshot(guestsCollectionRef, (querySnapshot) => {
+                 const guests = [];
+                 querySnapshot.forEach((doc) => {
+                     guests.push({ id: doc.id, ...doc.data() });
+                 });
+                 
+                 // Ordena os convidados alfabeticamente pelo nome
+                 guests.sort((a, b) => a.name.localeCompare(b.name));
+
+                 // Esconde a mensagem de carregamento e atualiza a UI
+                 document.getElementById('loading-message').classList.add('hidden');
+                 guestCountSpan.textContent = guests.length;
+                 guestList.innerHTML = '';
+                 
+                 if (guests.length === 0) {
+                     guestList.innerHTML = `<li class="text-center text-slate-400">Nenhum convidado confirmado ainda.</li>`;
+                 } else {
+                     guests.forEach(guest => {
+                         const li = document.createElement('li');
+                         li.className = 'flex items-center justify-between p-3 bg-white rounded-xl shadow-sm border border-slate-100';
+                         li.innerHTML = `
+                             <div>
+                                 <p class="font-medium text-slate-800">${guest.name}</p>
+                                 <p class="text-sm text-slate-500">${guest.phone}</p>
+                                 <p class="text-sm text-green-600 font-medium">✓ Presente sorteado</p>
+                             </div>
+                         `;
+                         guestList.appendChild(li);
+                     });
+                 }
+             }, (error) => {
+                 console.error("Erro ao carregar a lista de convidados:", error);
+                 showMessage(messageBox, "Erro ao carregar a lista. Por favor, tente novamente.", "error");
+                 document.getElementById('loading-message').textContent = 'Erro ao carregar.';
+             });
+        }
+
+        // Função para carregar a lista de presentes do Firestore
+        function loadGiftList() {
+            if (!userId) {
+                console.error("Usuário não autenticado para carregar a lista de presentes.");
+                return;
+            }
+            // Usa caminho simplificado para o documento de presentes
+            const giftsDocRef = doc(db, 'config', 'gifts');
+            
+            onSnapshot(giftsDocRef, (docSnap) => {
+                if (docSnap.exists() && docSnap.data().gifts) {
+                    giftSuggestions = docSnap.data().gifts;
+                    giftCountDisplay.textContent = giftSuggestions.length;
+                } else {
+                    giftSuggestions = [];
+                    giftCountDisplay.textContent = 0;
+                }
+            }, (error) => {
+                console.error("Erro ao carregar a lista de presentes:", error);
+                giftSuggestions = [];
+                giftCountDisplay.textContent = 0;
+            });
+        }
+
+        // --- Manipulador de Envio de Formulário para RSVP ---
+        rsvpForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!userId) {
+                showMessage(messageBox, "Aguarde a autenticação para enviar.", "error");
+                return;
+            }
+
+            const name = nameInput.value.trim();
+            const phone = phoneInput.value.trim().replace(/\D/g, ''); // Remove caracteres não numéricos
+            
+            if (!name || !phone) {
+                showMessage(messageBox, "Por favor, preencha todos os campos.", "error");
+                return;
+            }
+
+            if (giftSuggestions.length === 0) {
+                 showMessage(messageBox, "A lista de presentes está vazia. O anfitrião precisa fazer o upload de uma lista primeiro.", "error");
+                 return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Enviando...';
+            submitButton.classList.add('bg-rose-400');
+            submitButton.classList.remove('bg-rose-500', 'hover:bg-rose-600', 'transform', 'hover:scale-105');
+
+            try {
+                // Escolhe um presente aleatório da lista restante
+                const randomIndex = Math.floor(Math.random() * giftSuggestions.length);
+                const randomGift = giftSuggestions[randomIndex];
+                
+                // Remove o presente atribuído do array local
+                const updatedGifts = [...giftSuggestions];
+                updatedGifts.splice(randomIndex, 1);
+
+                // Adiciona o convidado à coleção
+                const guestsCollectionRef = collection(db, 'guests');
+                await addDoc(guestsCollectionRef, {
+                    name: name,
+                    phone: phone,
+                    gift: randomGift, // Armazena o presente atribuído com os dados do convidado
+                    timestamp: new Date().toISOString()
+                });
+                
+                // Atualiza a lista de presentes
+                const giftsDocRef = doc(db, 'config', 'gifts');
+                await updateDoc(giftsDocRef, { gifts: updatedGifts });
+
+                // Adiciona o DDI '55' ao número de telefone para o link do WhatsApp
+                const phoneWithDDI = `55${phone}`;
+
+                // Constrói o texto da mensagem usando %0A para quebras de linha, que o WhatsApp entende diretamente
+                const messageText = `Olá, ${name}!%0A%0AA sua presença no chá bar da Isa e do Vi já está confirmada. Eles ficaram muito contentes que você topou participar desse momento.%0A%0AAbaixo estão algumas informações do evento:%0A* Data: ${eventDetails.date}%0A* Hora: ${eventDetails.time}%0A* Endereço: ${eventDetails.address}%0A%0ASegue abaixo também a sugestão de presente:%0A%0A* ${randomGift}%0A%0A(A sugestão foi sorteada assim que você confirmou presença, então os noivos não sabem o que vão ganhar. Faça surpresa!)`;
+                
+                const whatsappUrl = `https://wa.me/${phoneWithDDI}?text=${messageText}`;
+                
+                // Exibe a seção de mensagem do WhatsApp e esconde o formulário
+                rsvpForm.classList.add('hidden');
+                whatsappMessageSection.classList.remove('hidden');
+                whatsappLink.href = whatsappUrl;
+
+            } catch (error) {
+                console.error("Erro ao adicionar documento:", error);
+                showMessage(messageBox, "Erro ao confirmar presença. Por favor, tente novamente.", "error");
+                submitButton.disabled = false;
+                submitButton.textContent = 'Confirmar Presença';
+                submitButton.classList.remove('bg-rose-400');
+                submitButton.classList.add('bg-rose-500', 'hover:bg-rose-600', 'transform', 'hover:scale-105');
+            }
+        });
+
+        // --- Listener de Eventos para exibir a seção privada ---
+        showListButton.addEventListener('click', () => {
+            privateSection.classList.remove('hidden');
+        });
+
+        // --- Listener de Eventos para envio do formulário de login ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const password = passwordInput.value;
+            if (password === APP_PASSWORD) {
+                // Senha correta, exibe a lista de convidados
+                loginFormContainer.classList.add('hidden');
+                privateContentContainer.classList.remove('hidden');
+            } else {
+                // Senha incorreta, exibe uma mensagem de erro
+                loginMessage.textContent = 'Senha incorreta. Tente novamente.';
+                loginMessage.classList.remove('hidden');
+            }
+        });
+
+        // --- Listener de Eventos para Upload da Lista de Presentes ---
+        giftUploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!userId) {
+                showMessage(uploadMessage, "Erro: Usuário não autenticado.", "error");
+                return;
+            }
+
+            uploadButton.disabled = true;
+            uploadButton.textContent = 'Carregando...';
+
+            const file = giftListUploadInput.files[0];
+            if (!file) {
+                showMessage(uploadMessage, "Por favor, selecione um arquivo.", "error");
+                uploadButton.disabled = false;
+                uploadButton.textContent = 'Carregar Lista';
+                return;
+            }
+
+            try {
+                const data = await file.arrayBuffer();
+                const workbook = XLSX.read(data);
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const json = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                // Assumindo que os presentes estão na primeira coluna
+                const gifts = json.map(row => row[0]).filter(gift => gift && gift.toString().trim());
+                
+                if (gifts.length === 0) {
+                     showMessage(uploadMessage, "O arquivo não contém uma lista de presentes válida.", "error");
+                     uploadButton.disabled = false;
+                     uploadButton.textContent = 'Carregar Lista';
+                     return;
+                }
+
+                // Usa caminhos simplificados para os documentos de presentes
+                const giftsDocRef = doc(db, 'config', 'gifts');
+                const originalGiftsDocRef = doc(db, 'config', 'gifts-original');
+
+                // Salva os presentes na lista principal
+                await setDoc(giftsDocRef, { gifts: gifts, timestamp: new Date().toISOString() });
+                // Salva a lista original como um backup para a função de reset
+                await setDoc(originalGiftsDocRef, { gifts: gifts, timestamp: new Date().toISOString() });
+
+                showMessage(uploadMessage, `Lista de presentes carregada com sucesso! (${gifts.length} itens)`, "success");
+
+            } catch (error) {
+                console.error("Erro ao processar ou carregar o arquivo:", error);
+                showMessage(uploadMessage, "Erro ao carregar o arquivo. Verifique o formato.", "error");
+            } finally {
+                uploadButton.disabled = false;
+                uploadButton.textContent = 'Carregar Lista';
+            }
+        });
+        
+        // --- Funcionalidade de Reset ---
+        async function resetApp() {
+            if (!userId) {
+                showMessage(uploadMessage, "Erro: Usuário não autenticado para resetar.", "error");
+                return;
+            }
+
+            // Usa caminhos simplificados
+            const guestsCollectionRef = collection(db, 'guests');
+            const giftsDocRef = doc(db, 'config', 'gifts');
+            const originalGiftsDocRef = doc(db, 'config', 'gifts-original');
+
+            try {
+                // 1. Exclui todos os documentos de convidados
+                const guestsSnapshot = await getDocs(guestsCollectionRef);
+                const deletePromises = guestsSnapshot.docs.map(guestDoc => deleteDoc(doc(db, 'guests', guestDoc.id)));
+                await Promise.all(deletePromises);
+
+                // 2. Restaura a lista de presentes a partir do original
+                const originalGiftsSnap = await getDoc(originalGiftsDocRef);
+                if (originalGiftsSnap.exists()) {
+                    await updateDoc(giftsDocRef, { gifts: originalGiftsSnap.data().gifts });
+                    showMessage(uploadMessage, "Aplicativo resetado com sucesso! Lista de convidados excluída e lista de presentes restaurada.", "success");
+                } else {
+                        showMessage(uploadMessage, "Aplicativo resetado. Lista de convidados excluída, mas a lista de presentes original não foi encontrada.", "error");
+                }
+            } catch (error) {
+                console.error("Erro ao resetar o aplicativo:", error);
+                showMessage(uploadMessage, "Erro ao resetar. Por favor, tente novamente.", "error");
+            }
+        }
+
+        // --- Listener de Eventos para o botão de reset (usando um modal personalizado) ---
+        resetButton.addEventListener('click', () => {
+            resetPasswordInput.value = ''; // Limpa o campo de senha ao abrir o modal
+            resetPasswordMessage.classList.add('hidden'); // Esconde qualquer mensagem de erro anterior
+            confirmationModal.classList.remove('hidden');
+        });
+
+        confirmYesButton.addEventListener('click', () => {
+            const password = resetPasswordInput.value;
+            if (password === APP_PASSWORD) {
+                confirmationModal.classList.add('hidden');
+                resetApp();
+            } else {
+                resetPasswordMessage.textContent = 'Senha incorreta.';
+                resetPasswordMessage.classList.remove('hidden');
+            }
+        });
+
+        confirmNoButton.addEventListener('click', () => {
+            confirmationModal.classList.add('hidden');
+        });
+
+        // Inicia o aplicativo inicializando o Firebase e autenticando
+        initApp();
+    </script>
+</body>
+</html>
