@@ -44,7 +44,7 @@
             
             <!-- WhatsApp Confirmation Section (Initially Hidden) -->
             <div id="whatsapp-message-section" class="hidden space-y-4">
-                <p class="text-center text-slate-700">Sua presença foi confirmada! Por favor, clique no botão abaixo para receber a sugestão de presente e o endereço do evento.</p>
+                <p class="text-center text-slate-700">Sua presença foi confirmada! Por favor, clique no botão abaixo para receber a sugestão de presente.</p>
                 <a id="whatsapp-link" href="#" target="_blank"
                    class="block text-center w-full bg-green-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg hover:bg-green-600 transition-colors duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-500 focus:ring-offset-2">
                    Abrir WhatsApp
@@ -62,7 +62,7 @@
                     <label for="phone" class="block text-sm font-medium text-slate-700 mb-1">Seu Telefone (com DDD)</label>
                     <input type="tel" id="phone" name="phone" required
                            class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500 transition-all duration-200"
-                           placeholder="Ex: 559999999999">
+                           placeholder="Ex: 1199999-9999">
                 </div>
                 <button type="submit" id="submit-button"
                         class="w-full bg-rose-500 text-white font-semibold py-3 px-4 rounded-xl shadow-lg hover:bg-rose-600 transition-colors duration-200 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2">
@@ -411,7 +411,7 @@
                 const phoneWithDDI = `55${phone}`;
 
                 // Constrói o texto da mensagem usando %0A para quebras de linha, que o WhatsApp entende diretamente
-                const messageText = `Olá, ${name}!%0A%0AA sua presença no chá bar da Isa e do Vi já está confirmada. Eles ficaram muito contentes que você topou participar desse momento.%0A%0AAbaixo estão algumas informações do evento:%0A* Data: ${eventDetails.date}%0A* Hora: ${eventDetails.time}%0A* Endereço: ${eventDetails.address}%0A%0ASegue abaixo também a sugestão de presente:%0A%0A* ${randomGift}%0A%0A(A sugestão foi sorteada assim que você confirmou presença, então os noivos não sabem o que vão ganhar. Faça surpresa!)`;
+                const messageText = `Olá, ${name}!%0A%0AA sua presença no chá bar da Isa e do Vi já está confirmada. Eles ficaram muito contentes que você topou participar desse momento.%0A%0ASegue abaixo também a sugestão de presente:%0A%0A* ${randomGift}%0A%0A(A sugestão foi sorteada assim que você confirmou presença, então os noivos não sabem o que vão ganhar. Faça surpresa!)`;
                 
                 const whatsappUrl = `https://wa.me/${phoneWithDDI}?text=${messageText}`;
                 
